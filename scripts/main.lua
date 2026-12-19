@@ -10,9 +10,9 @@
 local APP_ID  = "6b26f894c789568a788c987f"
 local API_KEY = "l4LSJfzDaFJXXX3fsWzo"
 
-local MOD_VERSION      = "1.0.0"  -- keep in sync with the release tag (v0.1.0)
+local MOD_VERSION      = "1.0.1"  -- keep in sync with the release tag (v0.1.0)
 local MOD_TAG          = "[TWD_SaintsAndSinners_bhaptics] "
-local DEBUG            = true     -- true: log every hook and effect. Set to false for a release!
+local DEBUG            = false     -- true: log every hook and effect. Set to false for a release!
 
 local POLL_INTERVAL_MS = 2000   -- how often we look for the player / newly loaded blueprints
 local STATUS_MS        = 100    -- how often health, grabs, holsters etc. are checked
