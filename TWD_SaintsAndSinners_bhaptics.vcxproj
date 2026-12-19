@@ -30,6 +30,7 @@
   <!-- Show the mod files in the Solution Explorer -->
   <ItemGroup>
     <None Include="scripts\main.lua" />
+    <None Include="ue4ss\UE4SS_Signatures\StaticConstructObject.lua" />
     <None Include="build\deploy.ps1" />
     <None Include="Install.bat" />
     <None Include="README.md" />

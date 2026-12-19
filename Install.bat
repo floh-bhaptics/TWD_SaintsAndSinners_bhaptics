@@ -76,6 +76,10 @@ copy /Y "%~dp0scripts\main.lua"         "!MOD_DIR!\" > nul
 copy /Y "%~dp0lib\bhaptics_library.dll" "!MOD_DIR!\" > nul
 copy /Y "%~dp0lib\bhaptics_wrapper.dll" "!MOD_DIR!\" > nul
 
+:: UE4SS needs this file to start in this game
+if not exist "!GAME_DIR!\UE4SS_Signatures" mkdir "!GAME_DIR!\UE4SS_Signatures"
+copy /Y "%~dp0ue4ss\UE4SS_Signatures\StaticConstructObject.lua" "!GAME_DIR!\UE4SS_Signatures\" > nul
+
 echo Mod files copied.
 echo.
 

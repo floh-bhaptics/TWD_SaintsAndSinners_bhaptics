@@ -37,6 +37,7 @@ Health, grabs, exhaustion, holsters and consumed items are read from the player 
 
 Open `TWD_SaintsAndSinners_bhaptics.sln` in Visual Studio and build the `Deploy|x64` configuration. This runs `build\deploy.ps1`, which
 - copies `scripts\main.lua` and the DLLs into the game's `Mods\TWD_SaintsAndSinners_bhaptics\Scripts\` folder (path set in `GameWin64` in the `.vcxproj`)
+- copies `StaticConstructObject.lua` into the game's `UE4SS_Signatures\` folder
 - adds the mod to `mods.txt` if needed
 - creates `release\TWD_SaintsAndSinners_bhaptics.zip`
 
@@ -45,6 +46,8 @@ For a release:
 - `DEBUG` has to be `false`
 
 ## Debugging
+
+UE4SS 3.0.1 can't find the function `StaticConstructObject_Internal` in this game by itself and stops with `PS scan timed out`. The file in `ue4ss\UE4SS_Signatures\` fixes that. If the error returns after a game update, the signature in that file has to be updated.
 
 With `DEBUG = true`, every hook registration and every effect is written to `Win64\UE4SS.log`.
 
