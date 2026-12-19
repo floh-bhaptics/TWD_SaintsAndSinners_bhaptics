@@ -157,6 +157,8 @@ local dead         = false
 local lastDamageId = nil
 local grabs        = {}     -- grapple location -> time of the last hold effect
 local carried      = {}     -- holster name -> true/false, nil = not known yet
+local slotItems    = {}     -- holster slot -> path of the item that was last in it
+local slotEmptied  = {}     -- holster slot -> time when it was found empty
 local bandageCount = 0
 local lastConsume  = -10000
 
@@ -320,7 +322,7 @@ local GRABS = {
     [6] = { name = "front",     sides = { "l", "r" } },
     [7] = { name = "back",      sides = { "l", "r" }, angle = 180 },
 }
-local HOLD_MS = 1000
+local HOLD_MS = 1100   -- a bit longer than the pattern, which is 1000 ms
 
 local function GrabTick(player)
     local current = {}
@@ -361,15 +363,34 @@ local function Holding(functionName)
     return function(player) return Call(player, functionName) end
 end
 
--- True if an item is in the holster, false if it's empty
+-- True if an item is in the holster, false once the player has drawn it.
+-- When a level ends, the game empties all holsters as well. Nobody holds those
+-- items, so the second return value says that no effect should play.
+local DRAW_MS = 500     -- how long to wait for the drawn item to arrive in the hand
+
 local function InSlot(slotName)
     return function(player)
         local slot = Prop(player, slotName)
         if slot == nil then return nil end
         local item = Call(slot, "GetCurrentInventory")
-        if not IsValid(item) then return false end
         -- The holster may still know an item that is already in the hand
-        return Call(item, "IsInsideInventory") == true
+        if IsValid(item) and Call(item, "IsInsideInventory") == true then
+            slotItems[slotName]   = PathOf(item)
+            slotEmptied[slotName] = nil
+            return true
+        end
+
+        local path = slotItems[slotName]
+        if path == nil then return false end   -- was empty before
+        local last = StaticFindObject(path)
+        if IsValid(last) and Call(last, "IsHeldByPlayer") == true then
+            slotItems[slotName] = nil
+            return false
+        end
+        slotEmptied[slotName] = slotEmptied[slotName] or NowMs()
+        if NowMs() - slotEmptied[slotName] < DRAW_MS then return nil end
+        slotItems[slotName] = nil
+        return false, true
     end
 end
 
@@ -385,11 +406,11 @@ local CARRIED = {
 
 local function CarriedTick(player)
     for _, entry in ipairs(CARRIED) do
-        local state = entry.state(player)
+        local state, silent = entry.state(player)
         if type(state) == "boolean" then
             local before = carried[entry.name]
             carried[entry.name] = state
-            if before ~= nil and before ~= state and Settled() and not dead then
+            if before ~= nil and before ~= state and not silent and Settled() and not dead then
                 Debug("%s: %s", entry.name, tostring(state))
                 EffectOnce(state and entry.on or entry.off)
             end
@@ -583,7 +604,7 @@ local function UpdatePlayer()
 
     playerPath, playerSince = path, NowMs()
     health, dead, lastDamageId = nil, false, nil
-    grabs, carried = {}, {}
+    grabs, carried, slotItems, slotEmptied = {}, {}, {}, {}
     bandageCount, lastConsume = 0, -10000
     if path == nil then
         Debug("Player gone, waiting for the next one.")
